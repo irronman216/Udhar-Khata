@@ -1,18 +1,58 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { KhataProvider, useKhata } from '@/data/khataStore';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function RootNavigator() {
+  const { hasSeenLanding, isAuthenticated, isUnlocked } = useKhata();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
+  useEffect(() => {
+    const current = segments[0];
+
+    if (!hasSeenLanding) {
+      if (current !== 'landing') router.replace('/landing');
+      return;
+    }
+
+    if (!isAuthenticated || !isUnlocked) {
+      if (current !== 'auth') router.replace('/auth');
+      return;
+    }
+
+    if (current === 'landing' || current === 'auth') {
+      router.replace('/(tabs)');
+    }
+  }, [hasSeenLanding, isAuthenticated, isUnlocked, router, segments]);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <Stack>
+      <Stack.Screen name="landing" options={{ headerShown: false }} />
+      <Stack.Screen name="auth" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="borrower/[id]" options={{ title: 'Borrower Details' }} />
+      <Stack.Screen name="loan/[id]" options={{ title: 'Loan Details' }} />
+      <Stack.Screen name="loan/form" options={{ title: 'Loan' }} />
+      <Stack.Screen name="loan/payment" options={{ title: 'Record Payment' }} />
+      <Stack.Screen name="loan/delay" options={{ title: 'Record Delay' }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider value={DefaultTheme}>
+      <KhataProvider>
+        <RootNavigator />
+      </KhataProvider>
     </ThemeProvider>
   );
 }
