@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useState } from 'react';
 import {
@@ -10,16 +9,14 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
   useWindowDimensions,
 } from 'react-native';
 
-import { Colors, Gradients, Palette } from '@/constants/theme';
+import { Colors, Palette } from '@/constants/theme';
 import { useKhata } from '@/data/khataStore';
 
 export default function AuthScreen() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const colors = Colors.light;
   const { width } = useWindowDimensions();
   const isWide = width >= 820;
 
@@ -63,7 +60,7 @@ export default function AuthScreen() {
   const handleSignIn = () => {
     const idTrimmed = identifier.trim();
     if (!idTrimmed) {
-      setError('Please enter your email address or phone number.');
+      setError('Enter your email address or 10-digit mobile number.');
       return;
     }
     if (password.length < 4) {
@@ -84,22 +81,16 @@ export default function AuthScreen() {
             styles.lockCard,
             { backgroundColor: colors.backgroundElement, borderColor: colors.border },
           ]}>
-          <LinearGradient colors={Gradients.emerald} style={styles.lockIcon}>
-            <Ionicons name="finger-print" size={32} color="#FFFFFF" />
-          </LinearGradient>
-          <Text style={[styles.formTitle, { color: colors.text }]}>App Locked</Text>
+          <View style={styles.lockIcon}>
+            <Ionicons name="finger-print" size={28} color="#FFFFFF" />
+          </View>
+          <Text style={[styles.formTitle, { color: colors.text }]}>Ledger Locked</Text>
           <Text style={[styles.formSub, { color: colors.textSecondary, textAlign: 'center' }]}>
             Signed in as {userEmail}
           </Text>
-          <Pressable style={{ width: '100%', marginTop: 8 }} onPress={handleBiometricUnlock}>
-            <LinearGradient
-              colors={Gradients.emerald}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.submitBtn}>
-              <Ionicons name="lock-open-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.submitText}>Unlock Khata</Text>
-            </LinearGradient>
+          <Pressable style={[styles.submitBtn, { width: '100%', marginTop: 8 }]} onPress={handleBiometricUnlock}>
+            <Ionicons name="lock-open-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.submitText}>Unlock</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -116,51 +107,47 @@ export default function AuthScreen() {
           { backgroundColor: colors.backgroundElement, borderColor: colors.border },
           isWide && styles.authShellWide,
         ]}>
-        {/* Left Brand Panel */}
-        <LinearGradient
-          colors={Gradients.hero}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.brandPanel, isWide && styles.brandPanelWide]}>
+        {/* Left Warm Brand Panel */}
+        <View style={[styles.brandPanel, { backgroundColor: colors.backgroundSelected, borderRightColor: colors.border }, isWide && styles.brandPanelWide]}>
           <View style={styles.brandRow}>
             <View style={styles.brandBadge}>
-              <Ionicons name="book" size={16} color="#FFFFFF" />
+              <Text style={styles.brandGlyph}>₹</Text>
             </View>
-            <Text style={styles.brandTitle}>Udhaar Khata</Text>
+            <Text style={[styles.brandTitle, { color: colors.text }]}>Udhaar Khata</Text>
           </View>
 
-          <Text style={styles.panelHeadline}>
-            Your private lending ledger, ready anywhere.
+          <Text style={[styles.panelHeadline, { color: colors.text }]}>
+            Keep every rupee accounted for.
           </Text>
-          <Text style={styles.panelSub}>
-            Sign in with your email or mobile number and password to access your borrowers,
-            interest calculations, and reminders.
+          <Text style={[styles.panelSub, { color: colors.textSecondary }]}>
+            Sign in with your email or phone number and password to open your personal
+            lending ledger.
           </Text>
 
           <View style={styles.bulletList}>
             {[
-              'Whole-paise accuracy with zero rounding errors',
-              'Immutable payment, delay & waiver history',
-              'Protected by your personal app lock',
+              'Whole-paise simple interest & part-payments',
+              'Immutable history of payments, delays & waivers',
+              'Protected with on-device biometric / PIN lock',
             ].map((line) => (
               <View key={line} style={styles.bulletRow}>
-                <Ionicons name="checkmark-circle" size={16} color="#34D399" />
-                <Text style={styles.bulletText}>{line}</Text>
+                <Ionicons name="checkmark-circle" size={16} color={Palette.emerald} />
+                <Text style={[styles.bulletText, { color: colors.text }]}>{line}</Text>
               </View>
             ))}
           </View>
-        </LinearGradient>
+        </View>
 
         {/* Right Sign-In Form */}
         <View style={[styles.formPanel, isWide && styles.formPanelWide]}>
-          <Text style={[styles.formTitle, { color: colors.text }]}>Welcome back</Text>
+          <Text style={[styles.formTitle, { color: colors.text }]}>Sign in</Text>
           <Text style={[styles.formSub, { color: colors.textSecondary }]}>
-            Enter your email or phone number and password to continue.
+            Use your email or mobile number and password.
           </Text>
 
           {!!error && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={16} color="#E11D48" />
+              <Ionicons name="alert-circle" size={16} color={Palette.primary} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
@@ -172,7 +159,7 @@ export default function AuthScreen() {
                 styles.inputWrap,
                 { backgroundColor: colors.background, borderColor: colors.border },
               ]}>
-              <Ionicons name="person-outline" size={18} color={colors.textSecondary} />
+              <Ionicons name="person-outline" size={17} color={colors.textSecondary} />
               <TextInput
                 value={identifier}
                 onChangeText={(v) => {
@@ -180,7 +167,7 @@ export default function AuthScreen() {
                   if (error) setError('');
                 }}
                 autoCapitalize="none"
-                placeholder="you@example.com or 98250 11223"
+                placeholder="you@example.com or 9825011223"
                 placeholderTextColor={colors.textSecondary}
                 style={[styles.input, { color: colors.text }]}
               />
@@ -194,7 +181,7 @@ export default function AuthScreen() {
                 styles.inputWrap,
                 { backgroundColor: colors.background, borderColor: colors.border },
               ]}>
-              <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
+              <Ionicons name="lock-closed-outline" size={17} color={colors.textSecondary} />
               <TextInput
                 value={password}
                 onChangeText={(v) => {
@@ -209,27 +196,21 @@ export default function AuthScreen() {
               <Pressable onPress={() => setShowPassword((s) => !s)}>
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={18}
+                  size={17}
                   color={colors.textSecondary}
                 />
               </Pressable>
             </View>
           </View>
 
-          <Pressable onPress={handleSignIn} style={{ marginTop: 4 }}>
-            <LinearGradient
-              colors={Gradients.cta}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.submitBtn}>
-              <Text style={styles.submitText}>Sign In to Account</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-            </LinearGradient>
+          <Pressable onPress={handleSignIn} style={[styles.submitBtn, { marginTop: 4 }]}>
+            <Text style={styles.submitText}>Sign in to Ledger</Text>
+            <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
           </Pressable>
 
           <Pressable onPress={resetFlowMock} style={styles.backBtn}>
-            <Text style={[styles.backText, { color: Palette.primary }]}>
-              ← Back to Landing Page
+            <Text style={[styles.backText, { color: colors.textSecondary }]}>
+              ← Back to overview
             </Text>
           </Pressable>
         </View>
@@ -248,30 +229,36 @@ const styles = StyleSheet.create({
   },
   lockCard: {
     width: '100%',
-    maxWidth: 420,
-    borderRadius: 24,
+    maxWidth: 400,
+    borderRadius: 18,
     borderWidth: 1,
     padding: 28,
     alignItems: 'center',
     gap: 10,
   },
   lockIcon: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: Palette.charcoal,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 6,
   },
   authShell: {
     width: '100%',
-    maxWidth: 480,
-    borderRadius: 24,
+    maxWidth: 460,
+    borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
+    shadowColor: '#1C1917',
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
   authShellWide: {
-    maxWidth: 920,
+    maxWidth: 900,
     flexDirection: 'row',
   },
   brandPanel: {
@@ -281,44 +268,51 @@ const styles = StyleSheet.create({
   brandPanelWide: {
     flex: 1,
     justifyContent: 'center',
-    padding: 36,
+    padding: 38,
+    borderRightWidth: 1,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    backgroundColor: Palette.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  brandTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  panelHeadline: { color: '#FFFFFF', fontSize: 26, fontWeight: '800', lineHeight: 32 },
-  panelSub: { color: '#FEE2E2', fontSize: 14, lineHeight: 21 },
+  brandGlyph: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  brandTitle: { fontSize: 17, fontWeight: '800' },
+  panelHeadline: {
+    fontSize: 26,
+    fontWeight: '800',
+    lineHeight: 32,
+    letterSpacing: -0.5,
+  },
+  panelSub: { fontSize: 14, lineHeight: 21 },
   bulletList: { gap: 10, marginTop: 8 },
   bulletRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bulletText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  bulletText: { fontSize: 13, fontWeight: '600' },
   formPanel: {
     padding: 28,
     gap: 14,
   },
   formPanelWide: {
     flex: 1,
-    padding: 36,
+    padding: 38,
     justifyContent: 'center',
   },
-  formTitle: { fontSize: 24, fontWeight: '800' },
+  formTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4 },
   formSub: { fontSize: 14, lineHeight: 20 },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFE4E6',
+    backgroundColor: '#FEE2E2',
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 10,
   },
-  errorText: { color: '#E11D48', fontSize: 13, fontWeight: '600', flex: 1 },
+  errorText: { color: Palette.primary, fontSize: 13, fontWeight: '600', flex: 1 },
   fieldGroup: { gap: 6 },
   label: { fontSize: 13, fontWeight: '700' },
   inputWrap: {
@@ -326,20 +320,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   input: { flex: 1, fontSize: 15 },
   submitBtn: {
-    borderRadius: 12,
-    paddingVertical: 15,
+    backgroundColor: Palette.primary,
+    borderRadius: 10,
+    paddingVertical: 14,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
   },
-  submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   backBtn: { paddingVertical: 6, alignItems: 'center' },
-  backText: { fontSize: 13, fontWeight: '700' },
+  backText: { fontSize: 13, fontWeight: '600' },
 });

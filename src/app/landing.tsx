@@ -1,47 +1,38 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  useColorScheme,
   useWindowDimensions,
 } from 'react-native';
 
-import { Colors, Gradients, Palette } from '@/constants/theme';
+import { Colors, Palette } from '@/constants/theme';
 import { useKhata } from '@/data/khataStore';
 
-const FEATURES = [
+const PILLARS = [
   {
     icon: 'calculator-outline' as const,
-    title: 'Whole-Paise Interest Engine',
-    desc: 'Automatic simple interest on unpaid principal, with interest-first payment allocation and documented waivers.',
-    accent: Palette.primary,
-    bg: Palette.primaryLight,
+    title: 'Exact paise & simple interest',
+    desc: 'Every rupee is tracked in whole paise. Monthly simple interest and interest-first payments are calculated automatically.',
   },
   {
-    icon: 'calendar-outline' as const,
-    title: 'Promise & Delay History',
-    desc: 'Record new promised dates with reasons and genuineness flags—without ever erasing the original due date.',
-    accent: Palette.amber,
-    bg: Palette.amberLight,
+    icon: 'calendar-clear-outline' as const,
+    title: 'Honest delay tracking',
+    desc: 'Log new promised dates with reasons and reliability notes—while always keeping the original due date visible.',
   },
   {
     icon: 'notifications-outline' as const,
-    title: '3-2-0 Day Due Reminders',
-    desc: 'Local notifications 3 days before, 2 days before, on the due date, and while overdue—zero server required.',
-    accent: Palette.emerald,
-    bg: Palette.emeraldLight,
+    title: 'Quiet, timely reminders',
+    desc: 'On-device alerts 3 days before, 2 days before, and on the due date at the exact AM/PM time you choose.',
   },
 ];
 
 export default function LandingScreen() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const colors = Colors.light;
   const { width } = useWindowDimensions();
-  const isWide = width >= 860;
+  const isWide = width >= 880;
   const { completeLanding } = useKhata();
 
   return (
@@ -49,206 +40,165 @@ export default function LandingScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.scrollContent}>
       <View style={styles.pageShell}>
-        {/* Top Navigation Bar */}
+        {/* Minimal Editorial Navbar */}
         <View style={[styles.navbar, { borderBottomColor: colors.border }]}>
           <View style={styles.brandRow}>
-            <LinearGradient colors={Gradients.hero} style={styles.logoMark}>
-              <Ionicons name="book" size={16} color="#FFFFFF" />
-            </LinearGradient>
+            <View style={styles.logoMark}>
+              <Text style={styles.logoGlyph}>₹</Text>
+            </View>
             <Text style={[styles.brandName, { color: colors.text }]}>Udhaar Khata</Text>
           </View>
 
           <View style={styles.navActions}>
-            <Pressable onPress={completeLanding} style={styles.navSignIn}>
-              <Text style={[styles.navSignInText, { color: colors.text }]}>Sign In</Text>
+            <Pressable onPress={completeLanding} style={styles.navLink}>
+              <Text style={[styles.navLinkText, { color: colors.textSecondary }]}>Sign in</Text>
             </Pressable>
-            <Pressable onPress={completeLanding}>
-              <LinearGradient
-                colors={Gradients.cta}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.navCta}>
-                <Text style={styles.navCtaText}>Get Started</Text>
-              </LinearGradient>
+            <Pressable onPress={completeLanding} style={styles.navCta}>
+              <Text style={styles.navCtaText}>Open Ledger</Text>
             </Pressable>
           </View>
         </View>
 
-        {/* Hero Section */}
+        {/* Split Hero */}
         <View style={[styles.heroGrid, isWide && styles.heroGridWide]}>
           <View style={[styles.heroLeft, isWide && { flex: 1.05 }]}>
-            <View style={[styles.eyebrow, { backgroundColor: Palette.primaryLight }]}>
-              <Ionicons name="sparkles" size={13} color={Palette.primary} />
-              <Text style={styles.eyebrowText}>PERSONAL LENDING LEDGER</Text>
-            </View>
-
-            <Text style={[styles.headline, { color: colors.text }, isWide && styles.headlineWide]}>
-              Track every rupee lent. Never miss a due date.
-            </Text>
-
-            <Text style={[styles.subhead, { color: colors.textSecondary }]}>
-              Built for lenders who want clarity—not spreadsheets. Manage borrowers, simple
-              interest, part-payments, and promised dates in one private place.
-            </Text>
-
-            <View style={styles.ctaRow}>
-              <Pressable onPress={completeLanding}>
-                <LinearGradient
-                  colors={Gradients.cta}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.primaryCta}>
-                  <Text style={styles.primaryCtaText}>Open Your Khata</Text>
-                  <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-                </LinearGradient>
-              </Pressable>
-
-              <Pressable
-                onPress={completeLanding}
-                style={[
-                  styles.secondaryCta,
-                  {
-                    backgroundColor: colors.backgroundElement,
-                    borderColor: colors.border,
-                  },
-                ]}>
-                <Text style={[styles.secondaryCtaText, { color: colors.text }]}>
-                  Sign In
-                </Text>
-              </Pressable>
-            </View>
-
-            <View style={styles.trustRow}>
-              <View style={styles.trustItem}>
-                <Ionicons name="checkmark-circle" size={16} color={Palette.emerald} />
-                <Text style={[styles.trustText, { color: colors.textSecondary }]}>
-                  Lender-only privacy
-                </Text>
-              </View>
-              <View style={styles.trustItem}>
-                <Ionicons name="checkmark-circle" size={16} color={Palette.emerald} />
-                <Text style={[styles.trustText, { color: colors.textSecondary }]}>
-                  Whole-paise math
-                </Text>
-              </View>
-              <View style={styles.trustItem}>
-                <Ionicons name="checkmark-circle" size={16} color={Palette.emerald} />
-                <Text style={[styles.trustText, { color: colors.textSecondary }]}>
-                  Offline-ready
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Realistic Product Preview Card */}
-          <View
-            style={[
-              styles.previewWindow,
-              {
-                backgroundColor: colors.backgroundElement,
-                borderColor: colors.border,
-              },
-              isWide && { flex: 0.95 },
-            ]}>
-            <View style={[styles.windowBar, { borderBottomColor: colors.border }]}>
-              <View style={styles.dots}>
-                <View style={[styles.dot, { backgroundColor: '#F43F5E' }]} />
-                <View style={[styles.dot, { backgroundColor: '#F59E0B' }]} />
-                <View style={[styles.dot, { backgroundColor: '#10B981' }]} />
-              </View>
-              <Text style={[styles.windowTitle, { color: colors.textSecondary }]}>
-                Live Ledger Preview
+            <View style={styles.tagRow}>
+              <View style={styles.tagDot} />
+              <Text style={[styles.tagText, { color: colors.textSecondary }]}>
+                Private personal ledger · For lenders only
               </Text>
             </View>
 
-            <LinearGradient
-              colors={Gradients.hero}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.mockHero}>
-              <Text style={styles.mockHeroLabel}>Total Receivable</Text>
-              <Text style={styles.mockHeroAmount}>₹71,083.33</Text>
-              <View style={styles.mockChips}>
-                <View style={styles.mockChip}>
-                  <Text style={styles.mockChipText}>Due This Week: ₹35,500</Text>
-                </View>
-                <View style={[styles.mockChip, { backgroundColor: 'rgba(244,63,94,0.32)' }]}>
-                  <Text style={styles.mockChipText}>Overdue: ₹25,583</Text>
+            <Text style={[styles.headline, { color: colors.text }, isWide && styles.headlineWide]}>
+              Know who owes what, and when it’s due.
+            </Text>
+
+            <Text style={[styles.subhead, { color: colors.textSecondary }]}>
+              A calm, accurate record of money you’ve lent—borrowers, simple interest,
+              part-payments, and promised dates in one place. Borrowers never need an app.
+            </Text>
+
+            <View style={styles.ctaRow}>
+              <Pressable onPress={completeLanding} style={styles.primaryCta}>
+                <Text style={styles.primaryCtaText}>Continue to Sign in</Text>
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            <View style={[styles.metaStrip, { borderTopColor: colors.border }]}>
+              <View style={styles.metaItem}>
+                <Text style={[styles.metaValue, { color: colors.text }]}>100%</Text>
+                <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>
+                  Offline-capable
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Text style={[styles.metaValue, { color: colors.text }]}>Paise</Text>
+                <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>
+                  Zero rounding drift
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Text style={[styles.metaValue, { color: colors.text }]}>3-2-0d</Text>
+                <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>
+                  Local due alerts
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Realistic Ledger Preview Card */}
+          <View
+            style={[
+              styles.previewCard,
+              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+              isWide && { flex: 0.95 },
+            ]}>
+            <View style={[styles.darkLedgerTop, { backgroundColor: colors.backgroundSelected, borderBottomColor: colors.border }]}>
+              <View style={styles.ledgerTopRow}>
+                <Text style={[styles.ledgerLabel, { color: Palette.primary }]}>TOTAL RECEIVABLE</Text>
+                <View style={[styles.ledgerStatusPill, { backgroundColor: Palette.emeraldLight }]}>
+                  <View style={styles.ledgerStatusDot} />
+                  <Text style={styles.ledgerStatusText}>Sample view</Text>
                 </View>
               </View>
-            </LinearGradient>
+              <Text style={[styles.ledgerAmount, { color: colors.text }]}>₹71,083.33</Text>
+              <Text style={[styles.ledgerSub, { color: colors.textSecondary }]}>
+                Principal ₹70,500 · Interest ₹583.33 · Collected ₹15,000
+              </Text>
+            </View>
 
-            <View style={styles.mockRows}>
-              <View style={[styles.mockRow, { borderColor: colors.border }]}>
-                <View style={[styles.mockAvatar, { backgroundColor: Palette.primary }]}>
-                  <Text style={styles.mockAvatarText}>RP</Text>
+            <View style={styles.previewList}>
+              <View style={[styles.previewRow, { borderBottomColor: colors.border }]}>
+                <View style={[styles.monogram, { backgroundColor: '#FEE2E2' }]}>
+                  <Text style={[styles.monogramText, { color: '#991B1B' }]}>RP</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.mockName, { color: colors.text }]}>Ramesh Patel</Text>
-                  <Text style={[styles.mockMeta, { color: colors.textSecondary }]}>
-                    2%/mo · Promised 2 days ago
+                  <Text style={[styles.rowName, { color: colors.text }]}>Ramesh Patel</Text>
+                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                    Promised 2 days ago · 11:00 AM
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={[styles.mockAmt, { color: colors.text }]}>₹25,583</Text>
-                  <Text style={{ color: '#E11D48', fontSize: 11, fontWeight: '700' }}>
-                    Overdue 2d
-                  </Text>
+                  <Text style={[styles.rowAmt, { color: colors.text }]}>₹25,583.33</Text>
+                  <Text style={[styles.rowStatus, { color: Palette.primary }]}>2d overdue</Text>
                 </View>
               </View>
 
-              <View style={[styles.mockRow, { borderColor: colors.border }]}>
-                <View style={[styles.mockAvatar, { backgroundColor: Palette.emerald }]}>
-                  <Text style={styles.mockAvatarText}>SS</Text>
+              <View style={[styles.previewRow, { borderBottomColor: colors.border }]}>
+                <View style={[styles.monogram, { backgroundColor: '#FEF3C7' }]}>
+                  <Text style={[styles.monogramText, { color: '#92400E' }]}>SS</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.mockName, { color: colors.text }]}>Suresh Shah</Text>
-                  <Text style={[styles.mockMeta, { color: colors.textSecondary }]}>
-                    1.5%/mo · 1st instalment paid
+                  <Text style={[styles.rowName, { color: colors.text }]}>Suresh Shah</Text>
+                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                    1st instalment paid · 10:30 AM
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={[styles.mockAmt, { color: colors.text }]}>₹35,500</Text>
-                  <Text style={{ color: '#D97706', fontSize: 11, fontWeight: '700' }}>
-                    Due in 3d
+                  <Text style={[styles.rowAmt, { color: colors.text }]}>₹35,500</Text>
+                  <Text style={[styles.rowStatus, { color: Palette.amber }]}>Due in 3d</Text>
+                </View>
+              </View>
+
+              <View style={[styles.previewRow, { borderBottomWidth: 0 }]}>
+                <View style={[styles.monogram, { backgroundColor: '#DCFCE7' }]}>
+                  <Text style={[styles.monogramText, { color: '#166534' }]}>MJ</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.rowName, { color: colors.text }]}>Maheshbhai Joshi</Text>
+                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                    Interest-free · 06:00 PM
                   </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[styles.rowAmt, { color: colors.text }]}>₹10,000</Text>
+                  <Text style={[styles.rowStatus, { color: Palette.emerald }]}>On track</Text>
                 </View>
               </View>
             </View>
           </View>
         </View>
 
-        {/* Feature Bento Grid */}
-        <View style={styles.sectionBlock}>
-          <Text style={[styles.sectionKicker, { color: Palette.primary }]}>
-            BUILT FOR REAL LENDING WORKFLOWS
-          </Text>
-          <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            Everything you need to collect on time
-          </Text>
-
-          <View style={[styles.featureGrid, isWide && styles.featureGridWide]}>
-            {FEATURES.map((item) => (
-              <View
-                key={item.title}
-                style={[
-                  styles.featureCard,
-                  {
-                    backgroundColor: colors.backgroundElement,
-                    borderColor: colors.border,
-                  },
-                  isWide && { flex: 1 },
-                ]}>
-                <View style={[styles.featureIcon, { backgroundColor: item.bg }]}>
-                  <Ionicons name={item.icon} size={22} color={item.accent} />
-                </View>
-                <Text style={[styles.featureTitle, { color: colors.text }]}>{item.title}</Text>
-                <Text style={[styles.featureDesc, { color: colors.textSecondary }]}>
-                  {item.desc}
-                </Text>
+        {/* Three Pillars */}
+        <View style={[styles.pillarsGrid, isWide && styles.pillarsGridWide]}>
+          {PILLARS.map((item) => (
+            <View
+              key={item.title}
+              style={[
+                styles.pillarCard,
+                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+                isWide && { flex: 1 },
+              ]}>
+              <View style={[styles.pillarIcon, { backgroundColor: colors.backgroundSelected }]}>
+                <Ionicons name={item.icon} size={18} color={Palette.charcoal} />
               </View>
-            ))}
-          </View>
+              <Text style={[styles.pillarTitle, { color: colors.text }]}>{item.title}</Text>
+              <Text style={[styles.pillarDesc, { color: colors.textSecondary }]}>
+                {item.desc}
+              </Text>
+            </View>
+          ))}
         </View>
       </View>
     </ScrollView>
@@ -257,137 +207,147 @@ export default function LandingScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingBottom: 48 },
+  scrollContent: { flexGrow: 1, paddingBottom: 56 },
   pageShell: {
     width: '100%',
     maxWidth: 1120,
     alignSelf: 'center',
     paddingHorizontal: 20,
-    gap: 40,
+    gap: 44,
   },
   navbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 18,
     borderBottomWidth: 1,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logoMark: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    backgroundColor: Palette.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  brandName: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  navActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  navSignIn: { paddingHorizontal: 12, paddingVertical: 8 },
-  navSignInText: { fontSize: 14, fontWeight: '700' },
-  navCta: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 10 },
-  navCtaText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-  heroGrid: { gap: 28 },
-  heroGridWide: { flexDirection: 'row', alignItems: 'center', gap: 40, paddingTop: 12 },
-  heroLeft: { gap: 16 },
-  eyebrow: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
+  logoGlyph: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  brandName: { fontSize: 17, fontWeight: '800', letterSpacing: -0.4 },
+  navActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  navLink: { paddingHorizontal: 8, paddingVertical: 6 },
+  navLinkText: { fontSize: 14, fontWeight: '600' },
+  navCta: {
+    backgroundColor: Palette.charcoal,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 9,
   },
-  eyebrowText: { color: Palette.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  headline: { fontSize: 32, fontWeight: '800', lineHeight: 38, letterSpacing: -0.5 },
-  headlineWide: { fontSize: 44, lineHeight: 50 },
-  subhead: { fontSize: 16, lineHeight: 24, maxWidth: 520 },
-  ctaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 4 },
+  navCtaText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  heroGrid: { gap: 28 },
+  heroGridWide: { flexDirection: 'row', alignItems: 'center', gap: 44, paddingTop: 8 },
+  heroLeft: { gap: 18 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tagDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: Palette.primary },
+  tagText: { fontSize: 13, fontWeight: '600' },
+  headline: { fontSize: 34, fontWeight: '800', lineHeight: 40, letterSpacing: -0.8 },
+  headlineWide: { fontSize: 46, lineHeight: 52, letterSpacing: -1.1 },
+  subhead: { fontSize: 16, lineHeight: 25, maxWidth: 500 },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   primaryCta: {
-    borderRadius: 12,
+    backgroundColor: Palette.primary,
+    borderRadius: 10,
     paddingHorizontal: 22,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  primaryCtaText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  secondaryCta: {
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    justifyContent: 'center',
+  primaryCtaText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  metaStrip: {
+    flexDirection: 'row',
+    gap: 28,
+    paddingTop: 18,
+    marginTop: 6,
+    borderTopWidth: 1,
   },
-  secondaryCtaText: { fontSize: 15, fontWeight: '700' },
-  trustRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 6 },
-  trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  trustText: { fontSize: 13, fontWeight: '600' },
-  previewWindow: {
-    borderRadius: 20,
+  metaItem: { gap: 2 },
+  metaValue: { fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  metaLabel: { fontSize: 12 },
+  previewCard: {
+    borderRadius: 18,
     borderWidth: 1,
     overflow: 'hidden',
+    shadowColor: '#1C1917',
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
-  windowBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+  darkLedgerTop: {
+    padding: 22,
+    gap: 6,
     borderBottomWidth: 1,
   },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  windowTitle: { fontSize: 12, fontWeight: '600' },
-  mockHero: { margin: 16, borderRadius: 16, padding: 18, gap: 6 },
-  mockHeroLabel: { color: '#FEE2E2', fontSize: 12, fontWeight: '700' },
-  mockHeroAmount: { color: '#FFFFFF', fontSize: 28, fontWeight: '800' },
-  mockChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  mockChip: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+  ledgerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  ledgerLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  ledgerStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  mockChipText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  mockRows: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
-  mockRow: {
+  ledgerStatusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#15803D' },
+  ledgerStatusText: { color: '#166534', fontSize: 11, fontWeight: '700' },
+  ledgerAmount: {
+    fontSize: 32,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
+  },
+  ledgerSub: { fontSize: 12 },
+  previewList: { paddingHorizontal: 18, paddingVertical: 6 },
+  previewRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
   },
-  mockAvatar: {
+  monogram: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  monogramText: { fontSize: 13, fontWeight: '800' },
+  rowName: { fontSize: 14, fontWeight: '700' },
+  rowMeta: { fontSize: 12, marginTop: 2 },
+  rowAmt: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  rowStatus: { fontSize: 11, fontWeight: '700', marginTop: 2 },
+  pillarsGrid: { gap: 14 },
+  pillarsGridWide: { flexDirection: 'row', gap: 16 },
+  pillarCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    gap: 8,
+  },
+  pillarIcon: {
     width: 36,
     height: 36,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 4,
   },
-  mockAvatarText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  mockName: { fontSize: 14, fontWeight: '700' },
-  mockMeta: { fontSize: 11, marginTop: 2 },
-  mockAmt: { fontSize: 14, fontWeight: '800' },
-  sectionBlock: { gap: 12 },
-  sectionKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 0.9 },
-  sectionHeading: { fontSize: 24, fontWeight: '800', marginBottom: 6 },
-  featureGrid: { gap: 14 },
-  featureGridWide: { flexDirection: 'row', gap: 16 },
-  featureCard: {
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 20,
-    gap: 10,
-  },
-  featureIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  featureTitle: { fontSize: 16, fontWeight: '700' },
-  featureDesc: { fontSize: 13, lineHeight: 20 },
+  pillarTitle: { fontSize: 15, fontWeight: '700' },
+  pillarDesc: { fontSize: 13, lineHeight: 20 },
 });

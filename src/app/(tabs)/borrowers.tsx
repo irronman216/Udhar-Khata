@@ -1,9 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,9 +9,19 @@ import {
   View,
 } from 'react-native';
 
-import { AVATAR_COLORS, Colors, Gradients, Palette } from '@/constants/theme';
+import { AmbientBackdrop, FluidPressable, GlassCard } from '@/components/LiquidUI';
+import { Colors, Palette } from '@/constants/theme';
 import { useKhata } from '@/data/khataStore';
 import { formatINR } from '@/domain/loanMath';
+import { getStrings } from '@/i18n/translations';
+
+const MONOGRAM_TONES = [
+  { bg: '#FEE2E2', text: '#991B1B' },
+  { bg: '#FEF3C7', text: '#92400E' },
+  { bg: '#DCFCE7', text: '#166534' },
+  { bg: '#E0F2FE', text: '#075985' },
+  { bg: '#F3EDE4', text: '#1C1917' },
+] as const;
 
 function getInitials(name: string): string {
   return name
@@ -27,7 +35,8 @@ function getInitials(name: string): string {
 export default function BorrowersScreen() {
   const router = useRouter();
   const colors = Colors.light;
-  const { borrowers, loans, getLoanSummary, addBorrower } = useKhata();
+  const { borrowers, loans, settings, getLoanSummary, addBorrower } = useKhata();
+  const t = getStrings(settings.language);
 
   const [query, setQuery] = useState('');
   const [showAdd, setShowAdd] = useState(false);
@@ -66,69 +75,51 @@ export default function BorrowersScreen() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.content}>
-      <View style={styles.shell}>
-        <View style={styles.searchRow}>
-          <View
-            style={[
-              styles.searchBox,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Ionicons name="search-outline" size={18} color={Palette.primary} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search name or 10-digit phone..."
-              placeholderTextColor={colors.textSecondary}
-              style={[styles.searchInput, { color: colors.text }]}
-            />
-          </View>
-          <Pressable onPress={() => setShowAdd((prev) => !prev)}>
-            <LinearGradient colors={Gradients.cta} style={styles.addBtn}>
-              <Ionicons name={showAdd ? 'close' : 'person-add'} size={20} color="#FFFFFF" />
-            </LinearGradient>
-          </Pressable>
-        </View>
-
-        {showAdd && (
-          <View
-            style={[
-              styles.formCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-            ]}>
-            <Text style={[styles.formTitle, { color: colors.text }]}>New Borrower</Text>
-            {!!formError && (
-              <View style={styles.errorBox}>
-                <Ionicons name="alert-circle" size={16} color="#DC2626" />
-                <Text style={styles.errorText}>{formError}</Text>
-              </View>
-            )}
-            <TextInput
-              value={name}
-              onChangeText={(v) => {
-                setName(v);
-                if (formError) setFormError('');
-              }}
-              placeholder="Full name *"
-              placeholderTextColor={colors.textSecondary}
-              style={[
-                styles.input,
-                {
-                  color: colors.text,
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                },
-              ]}
-            />
-            <View style={styles.phoneWrap}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop />
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.shell}>
+          <View style={styles.searchRow}>
+            <GlassCard style={styles.searchBox}>
+              <Ionicons name="search-outline" size={17} color={colors.textSecondary} />
               <TextInput
-                value={phone}
-                onChangeText={handlePhoneChange}
-                placeholder="10-digit mobile number"
-                keyboardType="number-pad"
-                maxLength={10}
+                value={query}
+                onChangeText={setQuery}
+                placeholder={t.searchPlaceholder}
+                placeholderTextColor={colors.textSecondary}
+                style={[styles.searchInput, { color: colors.text }]}
+              />
+            </GlassCard>
+            <FluidPressable
+              onPress={() => setShowAdd((prev) => !prev)}
+              style={[
+                styles.addBtn,
+                { backgroundColor: showAdd ? Palette.charcoal : Palette.primary },
+              ]}>
+              <Ionicons
+                name={showAdd ? 'close' : 'person-add-outline'}
+                size={19}
+                color="#FFFFFF"
+              />
+            </FluidPressable>
+          </View>
+
+          {showAdd && (
+            <GlassCard style={styles.formCard}>
+              <Text style={[styles.formTitle, { color: colors.text }]}>{t.addBorrower}</Text>
+              {!!formError && (
+                <View style={styles.errorBox}>
+                  <Ionicons name="alert-circle" size={16} color={Palette.primary} />
+                  <Text style={styles.errorText}>{formError}</Text>
+                </View>
+              )}
+              <TextInput
+                value={name}
+                onChangeText={(v) => {
+                  setName(v);
+                  if (formError) setFormError('');
+                }}
+                placeholder={t.fullNamePlaceholder}
                 placeholderTextColor={colors.textSecondary}
                 style={[
                   styles.input,
@@ -136,112 +127,139 @@ export default function BorrowersScreen() {
                     color: colors.text,
                     backgroundColor: colors.background,
                     borderColor: colors.border,
-                    paddingRight: 70,
                   },
                 ]}
               />
-              <Text
-                style={[
-                  styles.digitCounter,
-                  { color: phone.length === 10 ? Palette.emerald : colors.textSecondary },
-                ]}>
-                {phone.length}/10
-              </Text>
-            </View>
-            <TextInput
-              value={notes}
-              onChangeText={setNotes}
-              placeholder="Notes (shop, relation, etc.)"
-              placeholderTextColor={colors.textSecondary}
-              style={[
-                styles.input,
-                {
-                  color: colors.text,
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                },
-              ]}
-            />
-            <Pressable onPress={handleAdd}>
-              <LinearGradient colors={Gradients.emerald} style={styles.saveBtn}>
-                <Text style={styles.saveBtnText}>Save Borrower</Text>
-              </LinearGradient>
-            </Pressable>
-          </View>
-        )}
-
-        {filtered.map((borrower, idx) => {
-          const borrowerLoans = loans.filter((l) => l.borrowerId === borrower.id);
-          let owedPaise = 0;
-          let activeCount = 0;
-          for (const l of borrowerLoans) {
-            const s = getLoanSummary(l);
-            if (!s.isPaid) {
-              owedPaise += s.totalDuePaise;
-              activeCount += 1;
-            }
-          }
-          const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-
-          return (
-            <Pressable
-              key={borrower.id}
-              onPress={() => router.push(`/borrower/${borrower.id}`)}
-              style={[
-                styles.card,
-                { backgroundColor: colors.backgroundElement, borderColor: colors.border },
-              ]}>
-              <View style={[styles.avatar, { backgroundColor: avatarColor }]}>
-                <Text style={styles.avatarText}>{getInitials(borrower.name)}</Text>
-              </View>
-              <View style={styles.cardMid}>
-                <Text style={[styles.name, { color: colors.text }]}>{borrower.name}</Text>
-                <Text style={[styles.phone, { color: colors.textSecondary }]}>
-                  {borrower.phone || 'No phone'} · {activeCount} active
-                </Text>
-              </View>
-              <View style={styles.rightCol}>
+              <View style={styles.phoneWrap}>
+                <TextInput
+                  value={phone}
+                  onChangeText={handlePhoneChange}
+                  placeholder={t.phonePlaceholder}
+                  keyboardType="number-pad"
+                  maxLength={10}
+                  placeholderTextColor={colors.textSecondary}
+                  style={[
+                    styles.input,
+                    {
+                      color: colors.text,
+                      backgroundColor: colors.background,
+                      borderColor: colors.border,
+                      paddingRight: 70,
+                    },
+                  ]}
+                />
                 <Text
                   style={[
-                    styles.owed,
-                    { color: owedPaise > 0 ? Palette.primary : colors.textSecondary },
+                    styles.digitCounter,
+                    { color: phone.length === 10 ? Palette.emerald : colors.textSecondary },
                   ]}>
-                  {formatINR(owedPaise)}
+                  {phone.length}/10
                 </Text>
-                <Pressable
-                  onPress={() =>
-                    router.push({ pathname: '/loan/form', params: { borrowerId: borrower.id } })
-                  }
-                  style={[styles.quickLoanPill, { backgroundColor: Palette.primaryLight }]}>
-                  <Text style={styles.quickLoanText}>+ Loan</Text>
-                </Pressable>
               </View>
-            </Pressable>
-          );
-        })}
+              <TextInput
+                value={notes}
+                onChangeText={setNotes}
+                placeholder={t.notesPlaceholder}
+                placeholderTextColor={colors.textSecondary}
+                style={[
+                  styles.input,
+                  {
+                    color: colors.text,
+                    backgroundColor: colors.background,
+                    borderColor: colors.border,
+                  },
+                ]}
+              />
+              <FluidPressable onPress={handleAdd} style={styles.saveBtn}>
+                <Text style={styles.saveBtnText}>{t.saveBorrower}</Text>
+              </FluidPressable>
+            </GlassCard>
+          )}
 
-        {filtered.length === 0 && (
-          <Text style={[styles.empty, { color: colors.textSecondary }]}>
-            No borrowers match &quot;{query}&quot;.
-          </Text>
-        )}
-      </View>
-    </ScrollView>
+          <GlassCard style={styles.listCard}>
+            {filtered.map((borrower, idx) => {
+              const borrowerLoans = loans.filter((l) => l.borrowerId === borrower.id);
+              let owedPaise = 0;
+              let activeCount = 0;
+              for (const l of borrowerLoans) {
+                const s = getLoanSummary(l);
+                if (!s.isPaid) {
+                  owedPaise += s.totalDuePaise;
+                  activeCount += 1;
+                }
+              }
+              const tone = MONOGRAM_TONES[idx % MONOGRAM_TONES.length];
+
+              return (
+                <FluidPressable
+                  key={borrower.id}
+                  scaleTo={0.985}
+                  onPress={() => router.push(`/borrower/${borrower.id}`)}
+                  style={[
+                    styles.row,
+                    idx > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
+                  ]}>
+                  <View style={[styles.monogram, { backgroundColor: tone.bg }]}>
+                    <Text style={[styles.monogramText, { color: tone.text }]}>
+                      {getInitials(borrower.name)}
+                    </Text>
+                  </View>
+                  <View style={styles.cardMid}>
+                    <Text style={[styles.name, { color: colors.text }]}>{borrower.name}</Text>
+                    <Text style={[styles.phone, { color: colors.textSecondary }]}>
+                      {borrower.phone || t.noPhone} · {t.activeCount(activeCount)}
+                    </Text>
+                  </View>
+                  <View style={styles.rightCol}>
+                    <Text
+                      style={[
+                        styles.owed,
+                        { color: owedPaise > 0 ? colors.text : colors.textSecondary },
+                      ]}>
+                      {formatINR(owedPaise)}
+                    </Text>
+                    <FluidPressable
+                      onPress={() =>
+                        router.push({
+                          pathname: '/loan/form',
+                          params: { borrowerId: borrower.id },
+                        })
+                      }
+                      style={[styles.quickLoanPill, { borderColor: colors.border }]}>
+                      <Text style={[styles.quickLoanText, { color: Palette.primary }]}>
+                        {t.newLoanPill}
+                      </Text>
+                    </FluidPressable>
+                  </View>
+                </FluidPressable>
+              );
+            })}
+
+            {filtered.length === 0 && (
+              <View style={styles.emptyBox}>
+                <Text style={[styles.empty, { color: colors.textSecondary }]}>
+                  {borrowers.length === 0 ? t.startAddingBorrower : `No match for "${query}".`}
+                </Text>
+              </View>
+            )}
+          </GlassCard>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
-  shell: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: 12 },
+  content: { padding: 16, paddingBottom: 100 },
+  shell: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: 14 },
   searchRow: { flexDirection: 'row', gap: 10 },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 14,
-    borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     gap: 8,
   },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 15 },
@@ -252,7 +270,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  formCard: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 10 },
+  formCard: { padding: 16, gap: 10 },
   formTitle: { fontSize: 16, fontWeight: '800' },
   errorBox: {
     flexDirection: 'row',
@@ -261,47 +279,59 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
-  errorText: { color: '#DC2626', fontSize: 13, fontWeight: '600' },
+  errorText: { color: Palette.primary, fontSize: 13, fontWeight: '600' },
   phoneWrap: { position: 'relative', justifyContent: 'center' },
   digitCounter: {
     position: 'absolute',
     right: 12,
     fontSize: 12,
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   input: {
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 11,
     fontSize: 15,
   },
-  saveBtn: { borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
-  saveBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  card: {
-    borderRadius: 16,
-    borderWidth: 1,
+  saveBtn: {
+    backgroundColor: Palette.primary,
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  saveBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  listCard: { overflow: 'hidden' },
+  row: {
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+  monogram: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  monogramText: { fontSize: 13, fontWeight: '800' },
   cardMid: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '700' },
-  phone: { fontSize: 13, marginTop: 2 },
-  rightCol: { alignItems: 'flex-end', gap: 4 },
-  owed: { fontSize: 16, fontWeight: '800' },
-  quickLoanPill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
-  quickLoanText: { color: Palette.primary, fontSize: 11, fontWeight: '800' },
-  empty: { textAlign: 'center', marginTop: 24, fontSize: 14 },
+  name: { fontSize: 15, fontWeight: '700' },
+  phone: { fontSize: 12, marginTop: 2 },
+  rightCol: { alignItems: 'flex-end', gap: 5 },
+  owed: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  quickLoanPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    backgroundColor: '#FAF7F2',
+  },
+  quickLoanText: { fontSize: 11, fontWeight: '700' },
+  emptyBox: { padding: 24, alignItems: 'center' },
+  empty: { textAlign: 'center', fontSize: 14 },
 });

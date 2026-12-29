@@ -1,0 +1,287 @@
+import type { AppLanguage } from '@/types/khata';
+
+export const TRANSLATIONS = {
+  en: {
+    // Tabs
+    tabLedger: 'Ledger',
+    tabBorrowers: 'Borrowers',
+    tabSettings: 'Settings',
+
+    // Ledger / Dashboard
+    yourLedger: 'Your Ledger',
+    ledgerOf: (name: string) => `${name}’s Ledger`,
+    borrowersCount: (count: number) => `${count} borrowers`,
+    dailyAlertsAt: (time: string) => `Daily alerts at ${time}`,
+    lock: 'Lock',
+    recordLoan: 'Record Loan',
+    totalReceivable: 'TOTAL RECEIVABLE',
+    activeLoans: (count: number) => `${count} active ${count === 1 ? 'loan' : 'loans'}`,
+    collected: 'Collected',
+    principal: 'Principal',
+    interest: 'Interest',
+    dueThisWeek: 'Due this week',
+    overdue: 'Overdue',
+    interestAccrued: 'Interest accrued',
+    loansUpcoming: (count: number) => `${count} upcoming`,
+    loansPastDue: (count: number) => `${count} past due`,
+    ofTotalBook: (pct: number) => `${pct}% of total book`,
+    simpleMonthlyRate: 'Simple monthly rate',
+    whoOwesYou: (count: number) => `Who owes you (${count})`,
+    filterAll: 'All',
+    filterOverdue: 'Overdue',
+    filterDueSoon: 'Due soon',
+    ledgerReady: 'Your ledger is ready',
+    noLoansInView: 'No loans in this view',
+    startAddingBorrower: 'Start by adding a borrower, then record your first loan.',
+    tapRecordLoan: 'Tap "+ Record Loan" above to add a new loan.',
+    addFirstBorrower: 'Add your first borrower',
+    recordPay: 'Record pay',
+    nextReminders: 'Next reminders',
+    noPendingReminders: 'No pending reminders.',
+    recentEntries: 'Recent entries',
+    noEntriesYet: 'No entries recorded yet.',
+
+    // Borrowers
+    searchPlaceholder: 'Search by name or 10-digit number...',
+    addBorrower: 'Add borrower',
+    fullNamePlaceholder: 'Full name *',
+    phonePlaceholder: '10-digit mobile number',
+    notesPlaceholder: 'Notes (shop, relation, etc.)',
+    saveBorrower: 'Save borrower',
+    noPhone: 'No phone',
+    activeCount: (count: number) => `${count} active`,
+    newLoanPill: '+ New loan',
+
+    // Settings
+    profileBusinessName: 'Profile & business name',
+    dailyReminderTime: 'Daily reminder time',
+    reminderTimeHint: 'Set any exact hour, minute, and AM/PM for your daily due alerts.',
+    reminderTimeLabel: 'Reminder time',
+    language: 'Language',
+    appLock: 'App lock',
+    appLockHint: 'Require fingerprint or PIN when opening',
+    lockAppNow: 'Lock app now',
+    viewQuickGuide: 'View Quick Start Guide',
+    replayFlow: 'Replay landing & sign-in flow',
+    signOut: 'Sign out',
+
+    // Guide
+    quickStartOverline: 'QUICK START GUIDE',
+    guideWelcome: (name: string) => `Welcome, ${name}. Here’s how it works.`,
+    guideSub:
+      'Your ledger starts clean with zero dummy data. Follow these 4 steps to record your first borrower and loan.',
+    guideCta: 'Got it, open my Ledger',
+    guideSteps: [
+      {
+        tab: 'Borrowers tab → Tap +',
+        title: 'Add a borrower first',
+        desc: 'Enter their full name, 10-digit mobile number, and optional notes.',
+      },
+      {
+        tab: 'Ledger tab → + Record Loan',
+        title: 'Create a loan with date & time',
+        desc: 'Pick the Due Date on the calendar, set the exact AM/PM time, and choose 0% or monthly interest.',
+      },
+      {
+        tab: 'Tap any loan → Record pay / Delay',
+        title: 'Log payments, delays & waivers',
+        desc: 'Payments clear interest first, then principal. Delays keep the original due date intact.',
+      },
+      {
+        tab: 'Settings tab',
+        title: 'Customize reminders & app lock',
+        desc: 'Set your business name, language (English, हिंदी, ગુજરાતી), AM/PM reminder time, and lock.',
+      },
+    ],
+  },
+  hi: {
+    // Tabs
+    tabLedger: 'खाता',
+    tabBorrowers: 'उधारकर्ता',
+    tabSettings: 'सेटिंग्स',
+
+    // Ledger / Dashboard
+    yourLedger: 'आपका उधार खाता',
+    ledgerOf: (name: string) => `${name} का खाता`,
+    borrowersCount: (count: number) => `${count} उधारकर्ता`,
+    dailyAlertsAt: (time: string) => `दैनिक अलर्ट ${time}`,
+    lock: 'लॉक',
+    recordLoan: 'नया उधार',
+    totalReceivable: 'कुल बकाया राशि',
+    activeLoans: (count: number) => `${count} सक्रिय उधार`,
+    collected: 'वसूल',
+    principal: 'मूलधन',
+    interest: 'ब्याज',
+    dueThisWeek: 'इस सप्ताह देय',
+    overdue: 'अवधि पार',
+    interestAccrued: 'बना हुआ ब्याज',
+    loansUpcoming: (count: number) => `${count} आने वाले`,
+    loansPastDue: (count: number) => `${count} बकाया`,
+    ofTotalBook: (pct: number) => `कुल का ${pct}%`,
+    simpleMonthlyRate: 'साधारण मासिक ब्याज',
+    whoOwesYou: (count: number) => `बकाया सूची (${count})`,
+    filterAll: 'सभी',
+    filterOverdue: 'अवधि पार',
+    filterDueSoon: 'जल्द देय',
+    ledgerReady: 'आपका खाता तैयार है',
+    noLoansInView: 'इस फ़िल्टर में कोई उधार नहीं',
+    startAddingBorrower: 'पहले उधारकर्ता जोड़ें, फिर पहला उधार दर्ज करें।',
+    tapRecordLoan: 'नया उधार जोड़ने के लिए "+ नया उधार" दबाएँ।',
+    addFirstBorrower: 'पहला उधारकर्ता जोड़ें',
+    recordPay: 'भुगतान दर्ज करें',
+    nextReminders: 'आगामी रिमाइंडर',
+    noPendingReminders: 'कोई रिमाइंडर बाकी नहीं।',
+    recentEntries: 'हाल की प्रविष्टियाँ',
+    noEntriesYet: 'अभी कोई प्रविष्टि नहीं है।',
+
+    // Borrowers
+    searchPlaceholder: 'नाम या 10 अंकों के नंबर से खोजें...',
+    addBorrower: 'उधारकर्ता जोड़ें',
+    fullNamePlaceholder: 'पूरा नाम *',
+    phonePlaceholder: '10 अंकों का मोबाइल नंबर',
+    notesPlaceholder: 'नोट्स (दुकान, संबंध आदि)',
+    saveBorrower: 'उधारकर्ता सहेजें',
+    noPhone: 'नंबर नहीं',
+    activeCount: (count: number) => `${count} सक्रिय`,
+    newLoanPill: '+ नया उधार',
+
+    // Settings
+    profileBusinessName: 'प्रोफ़ाइल और व्यवसाय का नाम',
+    dailyReminderTime: 'दैनिक रिमाइंडर समय',
+    reminderTimeHint: 'दैनिक अलर्ट के लिए सटीक घंटा, मिनट और AM/PM चुनें।',
+    reminderTimeLabel: 'रिमाइंडर समय',
+    language: 'भाषा (Language)',
+    appLock: 'ऐप लॉक',
+    appLockHint: 'खोलते समय फ़िंगरप्रिंट या पिन मांगें',
+    lockAppNow: 'अभी ऐप लॉक करें',
+    viewQuickGuide: 'क्विक स्टार्ट गाइड देखें',
+    replayFlow: 'लॉगिन प्रक्रिया फिर से देखें',
+    signOut: 'साइन आउट',
+
+    // Guide
+    quickStartOverline: 'क्विक स्टार्ट गाइड',
+    guideWelcome: (name: string) => `नमस्ते, ${name}। ऐप कैसे काम करता है:`,
+    guideSub:
+      'आपका खाता बिल्कुल खाली और तैयार है। पहला उधारकर्ता और उधार जोड़ने के लिए ये 4 आसान चरण देखें।',
+    guideCta: 'समझ गया, खाता खोलें',
+    guideSteps: [
+      {
+        tab: 'उधारकर्ता टैब → + दबाएँ',
+        title: 'पहले उधारकर्ता जोड़ें',
+        desc: 'पूरा नाम, 10 अंकों का मोबाइल नंबर और ज़रूरी नोट्स दर्ज करें।',
+      },
+      {
+        tab: 'खाता टैब → + नया उधार',
+        title: 'तारीख और समय के साथ उधार जोड़ें',
+        desc: 'कैलेंडर से देय तारीख, AM/PM समय और मासिक ब्याज दर चुनें।',
+      },
+      {
+        tab: 'उधार पर टैप करें → भुगतान / देरी',
+        title: 'भुगतान, देरी और छूट दर्ज करें',
+        desc: 'भुगतान पहले ब्याज और फिर मूलधन में घटता है। देरी में पुरानी तारीख सुरक्षित रहती है।',
+      },
+      {
+        tab: 'सेटिंग्स टैब',
+        title: 'रिमाइंडर और लॉक सेट करें',
+        desc: 'अपना नाम, भाषा (English, हिंदी, ગુજરાતી), AM/PM समय और ऐप लॉक बदलें।',
+      },
+    ],
+  },
+  gu: {
+    // Tabs
+    tabLedger: 'ખાતું',
+    tabBorrowers: 'લેણદારો',
+    tabSettings: 'સેટિંગ્સ',
+
+    // Ledger / Dashboard
+    yourLedger: 'તમારું ઉધાર ખાતું',
+    ledgerOf: (name: string) => `${name} નું ખાતું`,
+    borrowersCount: (count: number) => `${count} વ્યક્તિઓ`,
+    dailyAlertsAt: (time: string) => `દૈનિક રિમાઇન્ડર ${time}`,
+    lock: 'લૉક',
+    recordLoan: 'નવું ઉધાર',
+    totalReceivable: 'કુલ લેણી રકમ',
+    activeLoans: (count: number) => `${count} ચાલુ ઉધાર`,
+    collected: 'વસૂલ',
+    principal: 'મૂળ રકમ',
+    interest: 'વ્યાજ',
+    dueThisWeek: 'આ અઠવાડિયે બાકી',
+    overdue: 'મુદત પૂરી',
+    interestAccrued: 'થયેલું વ્યાજ',
+    loansUpcoming: (count: number) => `${count} આવનાર`,
+    loansPastDue: (count: number) => `${count} મુદત બહાર`,
+    ofTotalBook: (pct: number) => `કુલના ${pct}%`,
+    simpleMonthlyRate: 'સાદું માસિક વ્યાજ',
+    whoOwesYou: (count: number) => `લેણી યાદી (${count})`,
+    filterAll: 'બધા',
+    filterOverdue: 'મુદત પૂરી',
+    filterDueSoon: 'ટૂંક સમયમાં',
+    ledgerReady: 'તમારું ખાતું તૈયાર છે',
+    noLoansInView: 'આ વિભાગમાં કોઈ ઉધાર નથી',
+    startAddingBorrower: 'પહેલા વ્યક્તિ ઉમેરો, પછી પહેલું ઉધાર નોંધો.',
+    tapRecordLoan: 'નવું ઉધાર ઉમેરવા "+ નવું ઉધાર" પર ટૅપ કરો.',
+    addFirstBorrower: 'પહેલી વ્યક્તિ ઉમેરો',
+    recordPay: 'ચુકવણી નોંધો',
+    nextReminders: 'આગળના રિમાઇન્ડર',
+    noPendingReminders: 'કોઈ રિમાઇન્ડર બાકી નથી.',
+    recentEntries: 'તાજેતરની નોંધો',
+    noEntriesYet: 'હજુ સુધી કોઈ નોંધ નથી.',
+
+    // Borrowers
+    searchPlaceholder: 'નામ અથવા 10 અંકના નંબરથી શોધો...',
+    addBorrower: 'વ્યક્તિ ઉમેરો',
+    fullNamePlaceholder: 'પૂરું નામ *',
+    phonePlaceholder: '10 અંકનો મોબાઇલ નંબર',
+    notesPlaceholder: 'નોંધ (દુકાન, સંબંધ વગેરે)',
+    saveBorrower: 'વ્યક્તિ સાચવો',
+    noPhone: 'નંબર નથી',
+    activeCount: (count: number) => `${count} ચાલુ`,
+    newLoanPill: '+ નવું ઉધાર',
+
+    // Settings
+    profileBusinessName: 'પ્રોફાઇલ અને વ્યવસાયનું નામ',
+    dailyReminderTime: 'દૈનિક રિમાઇન્ડર સમય',
+    reminderTimeHint: 'દૈનિક એલર્ટ માટે ચોક્કસ કલાક, મિનિટ અને AM/PM પસંદ કરો.',
+    reminderTimeLabel: 'રિમાઇન્ડર સમય',
+    language: 'ભાષા (Language)',
+    appLock: 'એપ લૉક',
+    appLockHint: 'ખોલતી વખતે ફિંગરપ્રિન્ટ અથવા પિન માંગો',
+    lockAppNow: 'હમણાં એપ લૉક કરો',
+    viewQuickGuide: 'ક્વિક સ્ટાર્ટ ગાઇડ જુઓ',
+    replayFlow: 'લૉગિન પ્રક્રિયા ફરી જુઓ',
+    signOut: 'સાઇન આઉટ',
+
+    // Guide
+    quickStartOverline: 'ક્વિક સ્ટાર્ટ ગાઇડ',
+    guideWelcome: (name: string) => `નમસ્તે, ${name}. એપ કેવી રીતે વાપરવી:`,
+    guideSub:
+      'તમારું ખાતું એકદમ નવું અને સાફ છે. પહેલી વ્યક્તિ અને ઉધાર નોંધવા માટે આ 4 સરળ પગલાં જુઓ.',
+    guideCta: 'સમજાઈ ગયું, ખાતું ખોલો',
+    guideSteps: [
+      {
+        tab: 'લેણદારો ટૅબ → + દબાવો',
+        title: 'પહેલા વ્યક્તિ ઉમેરો',
+        desc: 'પૂરું નામ, 10 અંકનો મોબાઇલ નંબર અને જરૂરી નોંધ ઉમેરો.',
+      },
+      {
+        tab: 'ખાતું ટૅબ → + નવું ઉધાર',
+        title: 'તારીખ અને સમય સાથે ઉધાર નોંધો',
+        desc: 'કૅલેન્ડરમાંથી તારીખ, AM/PM સમય અને માસિક વ્યાજ દર પસંદ કરો.',
+      },
+      {
+        tab: 'ઉધાર પર ટૅપ કરો → ચુકવણી / વિલંબ',
+        title: 'ચુકવણી, વિલંબ અને માફી નોંધો',
+        desc: 'ચુકવણી પહેલા વ્યાજ અને પછી મૂળ રકમમાંથી કપાય છે. મૂળ તારીખ હંમેશા સચવાય છે.',
+      },
+      {
+        tab: 'સેટિંગ્સ ટૅબ',
+        title: 'રિમાઇન્ડર અને લૉક સેટ કરો',
+        desc: 'તમારું નામ, ભાષા (English, हिंदी, ગુજરાતી), AM/PM સમય અને એપ લૉક બદલો.',
+      },
+    ],
+  },
+} as const;
+
+export function getStrings(lang: AppLanguage) {
+  return TRANSLATIONS[lang] ?? TRANSLATIONS.en;
+}

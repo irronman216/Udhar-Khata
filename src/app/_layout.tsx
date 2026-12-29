@@ -7,7 +7,7 @@ import { KhataProvider, useKhata } from '@/data/khataStore';
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
-  const { hasSeenLanding, isAuthenticated, isUnlocked } = useKhata();
+  const { hasSeenLanding, isAuthenticated, hasSeenGuide, isUnlocked } = useKhata();
   const segments = useSegments();
   const router = useRouter();
 
@@ -28,15 +28,21 @@ function RootNavigator() {
       return;
     }
 
-    if (current === 'landing' || current === 'auth') {
+    if (!hasSeenGuide) {
+      if (current !== 'guide') router.replace('/guide');
+      return;
+    }
+
+    if (current === 'landing' || current === 'auth' || current === 'guide') {
       router.replace('/(tabs)');
     }
-  }, [hasSeenLanding, isAuthenticated, isUnlocked, router, segments]);
+  }, [hasSeenLanding, isAuthenticated, hasSeenGuide, isUnlocked, router, segments]);
 
   return (
     <Stack>
       <Stack.Screen name="landing" options={{ headerShown: false }} />
       <Stack.Screen name="auth" options={{ headerShown: false }} />
+      <Stack.Screen name="guide" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="borrower/[id]" options={{ title: 'Borrower Details' }} />
       <Stack.Screen name="loan/[id]" options={{ title: 'Loan Details' }} />

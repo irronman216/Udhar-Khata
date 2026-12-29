@@ -52,6 +52,7 @@ interface RecordWaiverInput {
 interface KhataContextValue {
   hasSeenLanding: boolean;
   isAuthenticated: boolean;
+  hasSeenGuide: boolean;
   isUnlocked: boolean;
   lenderName: string;
   userEmail: string;
@@ -63,6 +64,8 @@ interface KhataContextValue {
   getBorrowerEvents: (loanId: string) => LoanEvent[];
   completeLanding: () => void;
   signInWithCredentials: (identifier: string, password: string) => void;
+  completeGuide: () => void;
+  openGuide: () => void;
   setLenderName: (name: string) => void;
   unlockMock: () => void;
   lockApp: () => void;
@@ -85,116 +88,21 @@ const KhataContext =
   globalForKhata.__khataContext ??
   (globalForKhata.__khataContext = createContext<KhataContextValue | null>(null));
 
-function addDaysIso(baseIso: string, deltaDays: number): string {
-  const [y, m, d] = baseIso.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
-  return dt.toISOString().slice(0, 10);
-}
-
 const TODAY = todayIsoDate();
 
-const INITIAL_BORROWERS: Borrower[] = [
-  {
-    id: 'b1',
-    name: 'Ramesh Patel',
-    phone: '98250 11223',
-    notes: 'Hardware shop owner, prefers UPI',
-    createdAt: addDaysIso(TODAY, -45),
-  },
-  {
-    id: 'b2',
-    name: 'Suresh Shah',
-    phone: '98791 44556',
-    notes: 'Textile market, pays in instalments',
-    createdAt: addDaysIso(TODAY, -30),
-  },
-  {
-    id: 'b3',
-    name: 'Maheshbhai Joshi',
-    phone: '94260 77889',
-    notes: 'Neighbour, interest-free friendly loan',
-    createdAt: addDaysIso(TODAY, -20),
-  },
-];
+const INITIAL_BORROWERS: Borrower[] = [];
 
-const INITIAL_LOANS: Loan[] = [
-  {
-    id: 'l1',
-    borrowerId: 'b1',
-    principalPaise: 2500000, // ₹25,000
-    givenOn: addDaysIso(TODAY, -35),
-    dueOn: addDaysIso(TODAY, -5),
-    dueTime: '09:00 AM',
-    currentDueOn: addDaysIso(TODAY, -2),
-    currentDueTime: '11:00 AM',
-    monthlyRate: 2, // 2% per month
-    repaymentType: 'one_time',
-    status: 'overdue',
-    notes: 'Shop stock purchase',
-    createdAt: addDaysIso(TODAY, -35),
-  },
-  {
-    id: 'l2',
-    borrowerId: 'b2',
-    principalPaise: 5000000, // ₹50,000
-    givenOn: addDaysIso(TODAY, -25),
-    dueOn: addDaysIso(TODAY, 3),
-    dueTime: '10:30 AM',
-    currentDueOn: addDaysIso(TODAY, 3),
-    currentDueTime: '10:30 AM',
-    monthlyRate: 1.5,
-    repaymentType: 'instalments',
-    status: 'active',
-    notes: '2 instalments agreed',
-    createdAt: addDaysIso(TODAY, -25),
-  },
-  {
-    id: 'l3',
-    borrowerId: 'b3',
-    principalPaise: 1000000, // ₹10,000
-    givenOn: addDaysIso(TODAY, -15),
-    dueOn: addDaysIso(TODAY, 15),
-    dueTime: '06:00 PM',
-    currentDueOn: addDaysIso(TODAY, 15),
-    currentDueTime: '06:00 PM',
-    monthlyRate: 0,
-    repaymentType: 'one_time',
-    status: 'active',
-    notes: 'Medical emergency',
-    createdAt: addDaysIso(TODAY, -15),
-  },
-];
+const INITIAL_LOANS: Loan[] = [];
 
-const INITIAL_EVENTS: LoanEvent[] = [
-  {
-    id: 'e1',
-    loanId: 'l1',
-    type: 'delay',
-    oldDueOn: addDaysIso(TODAY, -5),
-    newDueOn: addDaysIso(TODAY, -2),
-    reason: 'Waiting for wholesale customer payment',
-    genuine: true,
-    createdAt: `${addDaysIso(TODAY, -5)}T10:30:00Z`,
-  },
-  {
-    id: 'e2',
-    loanId: 'l2',
-    type: 'payment',
-    amountPaise: 1500000, // ₹15,000
-    interestPaidPaise: 50000, // ₹500
-    principalPaidPaise: 1450000, // ₹14,500
-    mode: 'upi',
-    note: 'First instalment received',
-    createdAt: `${addDaysIso(TODAY, -10)}T16:15:00Z`,
-  },
-];
+const INITIAL_EVENTS: LoanEvent[] = [];
 
-const STORAGE_KEY = '@udhaar_khata_state_v1';
+const STORAGE_KEY = '@udhaar_khata_state_v2';
 
 export function KhataProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [hasSeenLanding, setHasSeenLanding] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [hasSeenGuide, setHasSeenGuide] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(true);
   const [lenderName, setLenderName] = useState('Demo');
   const [userEmail, setUserEmail] = useState('demo@udhaarkhata.app');
@@ -216,6 +124,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(raw);
         if (typeof parsed.hasSeenLanding === 'boolean') setHasSeenLanding(parsed.hasSeenLanding);
         if (typeof parsed.isAuthenticated === 'boolean') setIsAuthenticated(parsed.isAuthenticated);
+        if (typeof parsed.hasSeenGuide === 'boolean') setHasSeenGuide(parsed.hasSeenGuide);
         if (typeof parsed.lenderName === 'string') setLenderName(parsed.lenderName);
         if (typeof parsed.userEmail === 'string') setUserEmail(parsed.userEmail);
         if (Array.isArray(parsed.borrowers)) setBorrowers(parsed.borrowers);
@@ -239,6 +148,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
       JSON.stringify({
         hasSeenLanding,
         isAuthenticated,
+        hasSeenGuide,
         lenderName,
         userEmail,
         borrowers,
@@ -251,6 +161,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
     hydrated,
     hasSeenLanding,
     isAuthenticated,
+    hasSeenGuide,
     lenderName,
     userEmail,
     borrowers,
@@ -273,6 +184,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
     return {
       hasSeenLanding,
       isAuthenticated,
+      hasSeenGuide,
       isUnlocked,
       lenderName,
       userEmail,
@@ -289,6 +201,8 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
         setIsAuthenticated(true);
         setIsUnlocked(true);
       },
+      completeGuide: () => setHasSeenGuide(true),
+      openGuide: () => setHasSeenGuide(false),
       setLenderName: (name: string) => setLenderName(name),
       unlockMock: () => setIsUnlocked(true),
       lockApp: () => setIsUnlocked(false),
@@ -299,6 +213,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
       resetFlowMock: () => {
         setHasSeenLanding(false);
         setIsAuthenticated(false);
+        setHasSeenGuide(false);
         setIsUnlocked(true);
       },
       addBorrower: (input) => {
@@ -459,6 +374,7 @@ export function KhataProvider({ children }: { children: React.ReactNode }) {
     events,
     hasSeenLanding,
     isAuthenticated,
+    hasSeenGuide,
     isUnlocked,
     lenderName,
     loans,
