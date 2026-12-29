@@ -1,40 +1,60 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+export const Palette = {
+  primary: '#C81E1E',
+  primaryBright: '#DC2626',
+  primaryLight: '#FEE2E2',
+  charcoal: '#1C1917',
+  charcoalLight: '#F3EDE4',
+  emerald: '#15803D',
+  emeraldLight: '#DCFCE7',
+  amber: '#D97706',
+  amberLight: '#FEF3C7',
+  coral: '#DC2626',
+  coralLight: '#FEE2E2',
+  ocean: '#0369A1',
+  oceanLight: '#E0F2FE',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Gradients = {
+  hero: ['#991B1B', '#C81E1E', '#DC2626'] as const,
+  emerald: ['#15803D', '#16A34A'] as const,
+  sunset: ['#D97706', '#DC2626'] as const,
+  cta: ['#C81E1E', '#B91C1C'] as const,
+};
+
+export const AVATAR_COLORS = [
+  '#B91C1C',
+  '#1C1917',
+  '#D97706',
+  '#15803D',
+  '#0369A1',
+  '#9A3412',
+] as const;
+
+const LIGHT_THEME = {
+  text: '#1C1917',
+  background: '#FAF7F2',
+  backgroundElement: '#FFFFFF',
+  backgroundSelected: '#F3EDE4',
+  textSecondary: '#57534E',
+  border: '#E8E2D9',
+} as const;
+
+export const Colors = {
+  light: LIGHT_THEME,
+  dark: LIGHT_THEME,
+} as const;
+
+export type ThemeColor = keyof typeof Colors.light;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
